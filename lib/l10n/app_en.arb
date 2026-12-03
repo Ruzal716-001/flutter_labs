@@ -1,0 +1,33 @@
+{
+  "@@locale": "en",
+  "appTitle": "Fast Spoon | PI-32",
+  "searchHint": "Search dish or category...",
+  "nothingFound": "No dishes found 🍽️",
+  "retry": "Retry",
+  "loadError": "Failed to load dishes.\nMake sure Spring Boot is running on port 5174.\n\nError: {error}",
+  "@loadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "dishDescription": "Dish description",
+  "likeAdded": "Liked: {name} ❤️",
+  "@likeAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "likeRemoved": "Removed from favorites: {name}",
+  "@likeRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "refreshTooltip": "Refresh"
+}

@@ -1,22 +1,31 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../repositories/dish_repository.dart';
 import 'dishes_event.dart';
 import 'dishes_state.dart';
 
 class DishesBloc extends Bloc<DishesEvent, DishesState> {
+  static const _likedPrefsKey = 'liked_dish_ids';
+
   final DishRepository _repository;
+  final SharedPreferences _prefs;
   final Set<String> _likedIds = {};
   String _currentQuery = '';
 
-  DishesBloc(this._repository) : super(const DishesInitial()) {
+  DishesBloc(this._repository, this._prefs)
+      : super(
+    DishesInitial(
+      likedIds: (_prefs.getStringList(_likedPrefsKey) ?? []).toSet(),
+    ),
+  ) {
+    // Загружаем сохранённые лайки из SharedPreferences при старте
+    _likedIds.addAll(_prefs.getStringList(_likedPrefsKey) ?? []);
+
     on<LoadDishesEvent>(_onLoadDishes);
     on<RefreshDishesEvent>(_onRefreshDishes);
     on<ToggleLikeEvent>(_onToggleLike);
-
-    // Debounce 500 мс: пока пользователь быстро печатает, запросы не улетают,
-    // а switchMap отменяет старый запрос, если ввели новый текст.
     on<SearchDishesEvent>(
       _onSearchDishes,
       transformer: _debounce(const Duration(milliseconds: 500)),
@@ -41,7 +50,7 @@ class DishesBloc extends Bloc<DishesEvent, DishesState> {
       Emitter<DishesState> emit,
       ) async {
     _currentQuery = event.query;
-    debugPrint('🔎 Debounce сработал! Запрос на сервер: "$_currentQuery"');
+    debugPrint('🔎 Debounce: "$_currentQuery"');
     emit(DishesLoading(likedIds: Set.from(_likedIds)));
     await _fetchAndEmit(emit);
   }
@@ -72,6 +81,9 @@ class DishesBloc extends Bloc<DishesEvent, DishesState> {
       _likedIds.add(dish.id);
     }
 
+    // Сохраняем обновлённый список лайков в SharedPreferences
+    _prefs.setStringList(_likedPrefsKey, _likedIds.toList());
+
     final currentState = state;
     if (currentState is DishesLoaded) {
       emit(
@@ -79,9 +91,8 @@ class DishesBloc extends Bloc<DishesEvent, DishesState> {
           dishes: currentState.dishes,
           likedIds: Set.from(_likedIds),
           searchQuery: _currentQuery,
-          likeMessage: wasLiked
-              ? 'Убрано из избранного: ${dish.name}'
-              : 'Лайк поставлен: ${dish.name} ❤️',
+          lastLikedDishName: dish.name,
+          lastIsLiked: !wasLiked,
         ),
       );
     }
@@ -100,8 +111,7 @@ class DishesBloc extends Bloc<DishesEvent, DishesState> {
     } catch (e) {
       emit(
         DishesError(
-          message:
-          'Не удалось загрузить блюда.\nПроверь, запущен ли Spring Boot на порту 5174.\n\nОшибка: $e',
+          errorDetails: e.toString(),
           likedIds: Set.from(_likedIds),
         ),
       );

@@ -17,21 +17,23 @@ final class DishesLoading extends DishesState {
 final class DishesLoaded extends DishesState {
   final List<Dish> dishes;
   final String searchQuery;
-  final String? likeMessage;
+  final String? lastLikedDishName;
+  final bool? lastIsLiked;
 
   const DishesLoaded({
     required this.dishes,
     required super.likedIds,
     this.searchQuery = '',
-    this.likeMessage,
+    this.lastLikedDishName,
+    this.lastIsLiked,
   });
 }
 
 final class DishesError extends DishesState {
-  final String message;
+  final String errorDetails;
 
   const DishesError({
-    required this.message,
+    required this.errorDetails,
     super.likedIds,
   });
 }

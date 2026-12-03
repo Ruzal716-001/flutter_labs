@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/dishes_bloc.dart';
 import '../bloc/dishes_event.dart';
 import '../bloc/dishes_state.dart';
+import '../l10n/app_localizations.dart';
 import '../models/dish.dart';
 
 class DishDetailScreen extends StatelessWidget {
@@ -12,6 +13,8 @@ class DishDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return Scaffold(
       appBar: AppBar(
         title: Text(dish.name),
@@ -94,9 +97,12 @@ class DishDetailScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  const Text(
-                    'Описание блюда',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  Text(
+                    l10n.dishDescription,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(

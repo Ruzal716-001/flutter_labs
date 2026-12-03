@@ -4,12 +4,20 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/dishes_bloc.dart';
 import '../bloc/dishes_event.dart';
 import '../bloc/dishes_state.dart';
+import '../l10n/app_localizations.dart';
 import '../models/dish.dart';
 import '../widgets/dish_card.dart';
 import 'dish_detail_screen.dart';
 
 class DishesScreen extends StatefulWidget {
-  const DishesScreen({super.key});
+  final Locale currentLocale;
+  final VoidCallback onToggleLocale;
+
+  const DishesScreen({
+    super.key,
+    required this.currentLocale,
+    required this.onToggleLocale,
+  });
 
   @override
   State<DishesScreen> createState() => _DishesScreenState();
@@ -41,15 +49,21 @@ class _DishesScreenState extends State<DishesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
     return BlocListener<DishesBloc, DishesState>(
       listenWhen: (previous, current) =>
-      current is DishesLoaded && current.likeMessage != null,
+      current is DishesLoaded && current.lastLikedDishName != null,
       listener: (context, state) {
-        if (state is DishesLoaded && state.likeMessage != null) {
+        if (state is DishesLoaded && state.lastLikedDishName != null) {
+          final text = state.lastIsLiked == true
+              ? l10n.likeAdded(state.lastLikedDishName!)
+              : l10n.likeRemoved(state.lastLikedDishName!);
+
           ScaffoldMessenger.of(context).hideCurrentSnackBar();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(state.likeMessage!),
+              content: Text(text),
               duration: const Duration(seconds: 2),
               behavior: SnackBarBehavior.floating,
             ),
@@ -58,19 +72,31 @@ class _DishesScreenState extends State<DishesScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text(
-            'Быстрая Ложка | ПИ-32',
-            style: TextStyle(fontSize: 17),
+          title: Text(
+            l10n.appTitle,
+            style: const TextStyle(fontSize: 17),
           ),
           backgroundColor: Colors.deepOrange,
           foregroundColor: Colors.white,
           actions: [
+            // Кнопка быстрого переключения языка RU / EN
+            TextButton(
+              onPressed: widget.onToggleLocale,
+              child: Text(
+                widget.currentLocale.languageCode.toUpperCase(),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
+              ),
+            ),
             IconButton(
               onPressed: () {
                 context.read<DishesBloc>().add(LoadDishesEvent());
               },
               icon: const Icon(Icons.refresh),
-              tooltip: 'Обновить',
+              tooltip: l10n.refreshTooltip,
             ),
             BlocBuilder<DishesBloc, DishesState>(
               builder: (context, state) {
@@ -96,7 +122,6 @@ class _DishesScreenState extends State<DishesScreen> {
         ),
         body: Column(
           children: [
-            // Строка живого поиска с Debounce (кнопка "Найти" больше не нужна!)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: ValueListenableBuilder<TextEditingValue>(
@@ -105,7 +130,7 @@ class _DishesScreenState extends State<DishesScreen> {
                   return TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
-                      hintText: 'Поиск блюда или категории...',
+                      hintText: l10n.searchHint,
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: value.text.isNotEmpty
                           ? IconButton(
@@ -135,7 +160,7 @@ class _DishesScreenState extends State<DishesScreen> {
             ),
             Expanded(
               child: BlocBuilder<DishesBloc, DishesState>(
-                builder: (context, state) => _buildBody(context, state),
+                builder: (context, state) => _buildBody(context, state, l10n),
               ),
             ),
           ],
@@ -144,7 +169,11 @@ class _DishesScreenState extends State<DishesScreen> {
     );
   }
 
-  Widget _buildBody(BuildContext context, DishesState state) {
+  Widget _buildBody(
+      BuildContext context,
+      DishesState state,
+      AppLocalizations l10n,
+      ) {
     if (state is DishesLoading || state is DishesInitial) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -159,7 +188,7 @@ class _DishesScreenState extends State<DishesScreen> {
               const Icon(Icons.cloud_off, size: 64, color: Colors.grey),
               const SizedBox(height: 16),
               Text(
-                state.message,
+                l10n.loadError(state.errorDetails),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 14),
               ),
@@ -169,7 +198,7 @@ class _DishesScreenState extends State<DishesScreen> {
                   context.read<DishesBloc>().add(LoadDishesEvent());
                 },
                 icon: const Icon(Icons.refresh),
-                label: const Text('Повторить'),
+                label: Text(l10n.retry),
               ),
             ],
           ),
@@ -185,12 +214,12 @@ class _DishesScreenState extends State<DishesScreen> {
       child: dishes.isEmpty
           ? ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        children: const [
-          SizedBox(height: 180),
+        children: [
+          const SizedBox(height: 180),
           Center(
             child: Text(
-              'Блюда не найдены 🍽️',
-              style: TextStyle(fontSize: 18),
+              l10n.nothingFound,
+              style: const TextStyle(fontSize: 18),
             ),
           ),
         ],

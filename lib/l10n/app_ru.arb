@@ -1,0 +1,12 @@
+{
+  "@@locale": "ru",
+  "appTitle": "Быстрая Ложка | ПИ-32",
+  "searchHint": "Поиск блюда или категории...",
+  "nothingFound": "Блюда не найдены 🍽️",
+  "retry": "Повторить",
+  "loadError": "Не удалось загрузить блюда.\nПроверь, запущен ли Spring Boot на порту 5174.\n\nОшибка: {error}",
+  "dishDescription": "Описание блюда",
+  "likeAdded": "Лайк поставлен: {name} ❤️",
+  "likeRemoved": "Убрано из избранного: {name}",
+  "refreshTooltip": "Обновить"
+}
