@@ -13,7 +13,9 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: Scaffold(
         appBar: AppBar(
-          title: const Text('Маллямов Рузаль Разилевич | Группа ПИ-32'),
+          title: const Text('Маллямов Рузаль Разилевич | Группа ПИ-32',
+            style: TextStyle(fontSize: 16),
+          ),
           backgroundColor: Colors.blue,
           foregroundColor: Colors.white,
         ),
