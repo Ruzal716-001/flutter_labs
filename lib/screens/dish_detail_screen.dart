@@ -1,54 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../bloc/dishes_bloc.dart';
+import '../bloc/dishes_event.dart';
+import '../bloc/dishes_state.dart';
 import '../models/dish.dart';
 
-class DishDetailScreen extends StatefulWidget {
+class DishDetailScreen extends StatelessWidget {
   final Dish dish;
-  final bool isLiked;
-  final VoidCallback onToggleLike;
 
-  const DishDetailScreen({
-    super.key,
-    required this.dish,
-    required this.isLiked,
-    required this.onToggleLike,
-  });
-
-  @override
-  State<DishDetailScreen> createState() => _DishDetailScreenState();
-}
-
-class _DishDetailScreenState extends State<DishDetailScreen> {
-  late bool _isLiked;
-
-  @override
-  void initState() {
-    super.initState();
-    _isLiked = widget.isLiked;
-  }
-
-  void _handleLike() {
-    setState(() {
-      _isLiked = !_isLiked;
-    });
-    widget.onToggleLike();
-  }
+  const DishDetailScreen({super.key, required this.dish});
 
   @override
   Widget build(BuildContext context) {
-    final dish = widget.dish;
-
     return Scaffold(
       appBar: AppBar(
         title: Text(dish.name),
         backgroundColor: Colors.deepOrange,
         foregroundColor: Colors.white,
         actions: [
-          IconButton(
-            onPressed: _handleLike,
-            icon: Icon(
-              _isLiked ? Icons.favorite : Icons.favorite_border,
-              color: _isLiked ? Colors.white : Colors.white70,
-            ),
+          BlocBuilder<DishesBloc, DishesState>(
+            builder: (context, state) {
+              final isLiked = state.likedIds.contains(dish.id);
+              return IconButton(
+                onPressed: () {
+                  context.read<DishesBloc>().add(ToggleLikeEvent(dish));
+                },
+                icon: Icon(
+                  isLiked ? Icons.favorite : Icons.favorite_border,
+                  color: isLiked ? Colors.white : Colors.white70,
+                ),
+              );
+            },
           ),
         ],
       ),
